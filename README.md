@@ -40,12 +40,13 @@ The `~/.agents/` directory is the **central hub** on each machine — also a git
 │
 ├── .agents/                          # central hub (git repo for backup)
 │   ├── AGENTS.md                     # copied from template(s)
-│   └── skills/                       # merged reusable skills only
-│       ├── third-party-skill/        # installed independently
+│   ├── .skill-lock.json              # skills CLI lock: source repo and commit of every skill
+│   └── skills/                       # merged reusable skills only, all real directories
+│       ├── third-party-skill/        # installed independently via the skills CLI
 │       │   └── SKILL.md
-│       ├── universal-skill-1 ------> ~/workspace/agent-stuff/skills/universal-skill-1
-│       ├── universal-skill-2 ------> ~/workspace/agent-stuff/skills/universal-skill-2
-│       └── macos-only-skill -------> ~/workspace/agent-stuff-device-macbook/skills/macos-only-skill
+│       ├── universal-skill-1/        # installed via the skills CLI from patricktree/agent-stuff
+│       ├── universal-skill-2/
+│       └── macos-only-skill/         # installed via the skills CLI from patricktree/agent-stuff-device-macbook
 │
 ├── .claude/
 │   ├── CLAUDE.md                     # copied from template(s)
@@ -95,10 +96,10 @@ The `~/.agents/` directory is the **central hub** on each machine — also a git
 
 ## How it works
 
-### Skills: symlinks through a central hub
+### Skills: installed into a central hub, linked into each agent
 
-1. **Custom skills → central hub.**
-   Each skill directory from the universal repo (and any device-specific repos) is symlinked into `~/.agents/skills/`. This merges all custom skills with any third-party skills already installed there.
+1. **Skills → central hub, installed explicitly.**
+   The sync script installs no skills. Every skill in `~/.agents/skills/`, custom or third-party, is installed by hand with the [skills CLI](https://github.com/vercel-labs/skills) from its GitHub repository, as a real directory pinned to a commit in `~/.agents/.skill-lock.json`. That lock file is therefore the list of global skills. A skill in this repo's `skills/` is not global until it is installed; projects that need it can vendor it instead (see [Using a skill globally or in projects](#using-a-skill-globally-or-in-projects)).
 
 2. **Central hub → agent directories.**
    Each agent gets a **real** `skills/` directory containing **individual symlinks** to each skill in `~/.agents/skills/`. This avoids a directory-level symlink, keeping the central hub clean and allowing agent-specific additions (like Claude Code's prompt template skills) without polluting other agents.
@@ -112,7 +113,7 @@ Prompt templates are synced differently to each tool because of format differenc
 **Claude Code** — Each template becomes a **skill directory** (`name/SKILL.md`) in `~/.claude/skills/`, alongside the regular skill symlinks. The sync script transforms each template:
 
 | Transformation | Example |
-|---|---|
+| --- | --- |
 | Wrap in `name/SKILL.md` directory structure | `explore.md` → `explore/SKILL.md` |
 | Add `disable-model-invocation: true` to frontmatter | User-only invocation via `/name` |
 | Shift positional args from 1-based to 0-based | `$1` → `$0`, `$2` → `$1` |
@@ -133,7 +134,7 @@ The instructions file (`AGENTS.template.md`) is **copied** (not symlinked) into 
 
 ## Usage
 
-Run the sync script after changing `AGENTS.template.md`, or adding/removing skills or prompt templates:
+Run the sync script after changing `AGENTS.template.md` or prompt templates, and after installing or removing a global skill (it links the skills in `~/.agents/skills/` into each agent):
 
 ```sh
 # Universal only
@@ -161,10 +162,18 @@ Supported argument syntax in canonical format: `$1`, `$2`, `$@` / `$ARGUMENTS`, 
 
 The sync script adapts invocation policy and arguments for each target. Prefer `$ARGUMENTS` when a prompt can consume the invocation as one value; positional syntax requires the generated Copilot, Codex, and Gemini adapters to explain how the model should parse the supplied input.
 
-## Adding a universal skill
+## Adding a skill
 
-1. Create a new directory under `skills/` with a `SKILL.md` inside it.
-2. Run `./sync-with-agents.sh` (with any device-specific repo arguments).
+1. Create a new directory under `skills/` (here or in a device-specific repo) with a `SKILL.md` inside it.
+2. Commit and push; the skills CLI installs from GitHub.
+3. Install it globally or into projects, as described next.
+
+## Using a skill globally or in projects
+
+- **Globally** (this machine, every project): run `pnpm dlx skills add patricktree/<repo> --global --agent codex --skill <name>`, then `./sync-with-agents.sh` (with any device-specific repo arguments). `--agent codex` installs into the universal `~/.agents/skills/` only; the sync links it into every agent.
+- **In a project** (every collaborator and cloud session working on it): in the project, run `pnpm dlx skills add patricktree/<repo> --agent claude-code codex --skill <name>` and commit `.agents/skills/`, `.claude/skills/`, and `skills-lock.json`.
+- **Move a global skill into projects:** install it into each project, then run `pnpm dlx skills remove <name> --global` and the sync.
+- **Ship a change:** after changing a skill and pushing, run `pnpm dlx skills update --global` for global installs, or `pnpm dlx skills update --project` in each project that vendors it.
 
 ## Adding a universal prompt template
 
@@ -172,14 +181,14 @@ The sync script adapts invocation policy and arguments for each target. Prefer `
 2. Use 1-based positional args (`$1`, `$2`) in the canonical format.
 3. Run `./sync-with-agents.sh` (with any device-specific repo arguments).
 
-## Adding a device-specific skill or prompt template
+## Adding a device-specific prompt template
 
-1. Create the skill directory or prompt `.md` file in the device-specific repo.
+1. Create the prompt `.md` file in the device-specific repo.
 2. Run `./sync-with-agents.sh ~/workspace/<device-repo>`.
 
 ## Adding a third-party skill
 
-Place (or install) it directly into `~/.agents/skills/`. It sits alongside the symlinked custom skills and is picked up by every agent automatically on next sync.
+Same as for an own skill: install it [globally or in projects](#using-a-skill-globally-or-in-projects), with its `<owner>/<repo>` instead of `patricktree/<repo>`.
 
 ## Adding a third-party prompt template
 

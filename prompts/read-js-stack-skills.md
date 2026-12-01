@@ -6,20 +6,20 @@ description: Read Node.js, TypeScript, pnpm, Turborepo, and Playwright skills in
 
 Read all installed skills related to Node.js, TypeScript, pnpm, Turborepo, and Playwright before doing any other work.
 
-Start with these skill files if they exist:
+Skills live in two places: project skills in `.agents/skills/` at the repository root, and global skills in `~/.agents/skills/`. Start with these skills, reading `<place>/<name>/SKILL.md` from the project first and from the global place otherwise, and skipping any that exist in neither:
 
-- `~/.agents/skills/node/SKILL.md`
-- `~/.agents/skills/typescript-magician/SKILL.md`
-- `~/.agents/skills/typescript-project-setup/SKILL.md`
-- `~/.agents/skills/pnpm/SKILL.md`
-- `~/.agents/skills/turborepo/SKILL.md`
-- `~/.agents/skills/nodejs-best-practices/SKILL.md`
-- `~/.agents/skills/nodejs-package-json/SKILL.md`
-- `~/.agents/skills/prettier-project-setup/SKILL.md`
-- `~/.agents/skills/eslint-typescript-project-setup/SKILL.md`
-- `~/.agents/skills/vitest-project-setup/SKILL.md`
-- `~/.agents/skills/node-ts-commander-cli/SKILL.md`
-- `~/.agents/skills/playwright-docker-e2e/SKILL.md`
+- `node`
+- `typescript-magician`
+- `typescript-project-setup`
+- `pnpm`
+- `turborepo`
+- `nodejs-best-practices`
+- `nodejs-package-json`
+- `prettier-project-setup`
+- `eslint-typescript-project-setup`
+- `vitest-project-setup`
+- `node-ts-commander-cli`
+- `playwright-docker-e2e`
 
 Also read any other installed skill whose name or description clearly matches these topics.
 

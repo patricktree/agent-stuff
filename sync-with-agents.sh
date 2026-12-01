@@ -13,15 +13,13 @@ GEMINI_CONFIG_DIR="${GEMINI_DIR}/config"
 GEMINI_COMMANDS_DIR="${GEMINI_DIR}/commands"
 PI_DIR="${HOME}/.pi/agent"
 
-# --- Collect all skill and prompt source repos: this repo + any extras passed as args ---
-SKILL_SOURCES=("${SCRIPT_DIR}/skills")
+# --- Collect all prompt and Pi extension source repos: this repo + any extras passed as args ---
 PROMPT_SOURCES=("${SCRIPT_DIR}/prompts")
 PI_EXTENSION_SOURCES=("${SCRIPT_DIR}/pi-extensions")
 for arg in "$@"; do
   abs_arg="$(cd "${arg}" && pwd)"
   found=false
-  if [[ -d "${arg}/skills" ]]; then
-    SKILL_SOURCES+=("${abs_arg}/skills")
+  if [[ -f "${arg}/AGENTS.template.md" ]]; then
     found=true
   fi
   if [[ -d "${arg}/prompts" ]]; then
@@ -33,7 +31,7 @@ for arg in "$@"; do
     found=true
   fi
   if [[ "${found}" == "false" ]]; then
-    echo "Warning: skipping '${arg}' (no skills/, prompts/, or pi-extensions/ directory found)" >&2
+    echo "Warning: skipping '${arg}' (no AGENTS.template.md, prompts/, or pi-extensions/ found)" >&2
   fi
 done
 
@@ -57,21 +55,14 @@ cp "${AGENTS_CONTENT}" "${GEMINI_DIR}/AGENTS.md"
 cp "${AGENTS_CONTENT}" "${PI_DIR}/AGENTS.md"
 rm -f "${AGENTS_CONTENT}"
 
-# --- Symlink skills from all sources ---
+# --- Central skills hub ---
+# This script installs no skills. Every global skill, own or third-party, is installed explicitly with the skills CLI
+# (`skills add <owner>/<repo> --global --agent codex --skill <name>`), so `~/.agents/.skill-lock.json` lists exactly
+# the global skills, and a skill in `skills/` can be vendored into projects instead.
 mkdir -p "${CENTRAL_SKILLS_DIR}"
 
-# Remove stale/dangling symlinks before re-syncing
-find "${CENTRAL_SKILLS_DIR}" -maxdepth 1 -type l ! -exec test -e {} \; -delete
-
-for source_dir in "${SKILL_SOURCES[@]}"; do
-  for skill_dir in "${source_dir}"/*/; do
-    [[ -d "${skill_dir}" ]] || continue
-    skill_name="$(basename "${skill_dir}")"
-    target="${CENTRAL_SKILLS_DIR}/${skill_name}"
-    rm -rf "${target}"
-    ln -s "${skill_dir%/}" "${target}"
-  done
-done
+# Remove symlinks left by the former symlink-based sync; every skill in the hub is a skills CLI install
+find "${CENTRAL_SKILLS_DIR}" -maxdepth 1 -type l -delete
 
 # --- Symlink individual skills from central hub into each agent's skills dir ---
 # Each agent gets a real directory with per-skill symlinks (not a directory symlink).
@@ -352,5 +343,5 @@ for source_dir in "${PI_EXTENSION_SOURCES[@]}"; do
   done
 done
 
-echo "Synced skills from ${#SKILL_SOURCES[@]} source(s), prompts from ${#PROMPT_SOURCES[@]} source(s), Pi extensions from ${#PI_EXTENSION_SOURCES[@]} source(s)"
+echo "Linked skills from ~/.agents/skills into each agent, synced prompts from ${#PROMPT_SOURCES[@]} source(s), Pi extensions from ${#PI_EXTENSION_SOURCES[@]} source(s)"
 echo "Run 'cd ~/.agents && git add -A && git status' to review changes"
