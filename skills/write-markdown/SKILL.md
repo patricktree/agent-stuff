@@ -17,9 +17,9 @@ description: Write or edit Markdown with one source line per prose paragraph, th
 2. Run markdownlint after all edits:
 
    ```sh
-   pnpm dlx markdownlint-cli2 --config ~/.agents/skills/write-markdown/.markdownlint-cli2.jsonc --fix README.md
+   pnpm dlx markdownlint-cli2 --config <skill-dir>/.markdownlint-cli2.jsonc --fix README.md
    ```
 
-   Replace `README.md` with the changed Markdown paths, all in one command. The `--config` file is only the base: a markdownlint config in the repository overrides it.
+   Replace `<skill-dir>` with the directory that contains this `SKILL.md`, which also holds `.markdownlint-cli2.jsonc`: `.agents/skills/write-markdown` when the skill is vendored in the project, `~/.agents/skills/write-markdown` when it is installed globally. Replace `README.md` with the changed Markdown paths, all in one command. The `--config` file is only the base: a markdownlint config in the repository overrides it.
 
 3. Fix remaining issues by hand, keeping prose unwrapped, until markdownlint reports 0 issues.
