@@ -8,7 +8,7 @@ Multiple AI coding agents (Claude Code, Codex, pi, GitHub Copilot) each look for
 
 ## Solution
 
-This repo is the **single source of truth** for universal (platform-agnostic) agent instructions, skills, and prompt templates. Device-specific content lives in separate repos (e.g. `agent-stuff-device-macbook`, `agent-stuff-device-rpi`) and are passed to the sync script as arguments.
+This repo is the **single source of truth** for universal (platform-agnostic) agent instructions, skills, and prompt templates. Device-specific content lives in separate repos (e.g. `agent-stuff-device-macbook`) and are passed to the sync script as arguments.
 
 The `~/.agents/` directory is the **central hub** on each machine — also a git repo to back up what's actually installed.
 
