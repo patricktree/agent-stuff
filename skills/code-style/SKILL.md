@@ -12,7 +12,7 @@ Mirror the conventions of nearby files first; use this skill to fill gaps and br
 - Write **boring** code: straightforward, explicit, and readable over clever, terse, or abstract; boring technology too.
 - **Fail fast** on invalid states and broken assumptions (see [Error handling](#error-handling)).
 - Keep control flow shallow and functions tight and cohesive, with clear names and tight invariants.
-- Keep errors and important state transitions observable.
+- Log important state transitions (job status changes, retries, reconnects, switching to a fallback) with the identifiers needed to trace them.
 
 ## Naming
 
